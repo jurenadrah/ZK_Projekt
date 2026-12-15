@@ -294,6 +294,22 @@ class MatchManagementServiceTest {
                 any(OffsetDateTime.class));
     }
 
+    @Test
+    void organizerCannotSubmitResultForTournamentTheyDoNotManage() {
+        TournamentMatch foreignMatch = match(MatchStatus.LIVE, 1, 0, 0, null);
+        when(tournamentRepository.canManage(TOURNAMENT_ID, ORGANIZER_PROFILE_ID, false)).thenReturn(false);
+        when(matchRepository.findById(MATCH_ID)).thenReturn(Optional.of(foreignMatch));
+
+        assertThatThrownBy(() -> service.submitResult(MATCH_ID, new SubmitMatchResultRequest(1, 0, TEAM_A_ID)))
+                .isInstanceOf(AccessDeniedException.class);
+        verify(matchRepository, never()).submitResult(
+                eq(MATCH_ID),
+                anyInt(),
+                anyInt(),
+                any(UUID.class),
+                any(OffsetDateTime.class));
+    }
+
     private static TournamentMatch match(
             MatchStatus status,
             int bestOf,

@@ -39,6 +39,7 @@ import si.um.feri.dotaops.backend.team.web.AddTeamMemberRequest;
 import si.um.feri.dotaops.backend.team.web.CreateTeamInvitationRequest;
 import si.um.feri.dotaops.backend.team.web.CreateTeamManualPlayerRequest;
 import si.um.feri.dotaops.backend.team.web.TransferTeamOwnershipRequest;
+import si.um.feri.dotaops.backend.team.web.UpdateTeamMemberRequest;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -275,6 +276,34 @@ class TeamRosterServiceTest {
                 .hasMessage("Only the team captain or an admin can manage this team.");
 
         verify(teamMemberRepository, never()).create(any());
+    }
+
+    @Test
+    void nonCaptainCannotUpdateMemberRole() {
+        when(teamRepository.findById(TEAM_ID)).thenReturn(Optional.of(team()));
+        when(currentUserProvider.requireProfile()).thenReturn(authenticatedProfile(OTHER_PROFILE_ID, ProfileRole.PLAYER));
+
+        assertThatThrownBy(() -> teamRosterService.updateMemberRole(
+                TEAM_ID,
+                MEMBER_ID,
+                new UpdateTeamMemberRequest(TeamMemberRole.SUPPORT)))
+                .isInstanceOf(AccessDeniedException.class);
+
+        verify(teamMemberRepository, never()).updateRole(eq(TEAM_ID), eq(MEMBER_ID), any(TeamMemberRole.class));
+    }
+
+    @Test
+    void captainCannotUpdateMemberRoleInAnotherTeam() {
+        when(teamRepository.findById(TEAM_ID)).thenReturn(Optional.of(team(OTHER_PROFILE_ID)));
+        when(currentUserProvider.requireProfile()).thenReturn(authenticatedProfile(CAPTAIN_PROFILE_ID, ProfileRole.PLAYER));
+
+        assertThatThrownBy(() -> teamRosterService.updateMemberRole(
+                TEAM_ID,
+                MEMBER_ID,
+                new UpdateTeamMemberRequest(TeamMemberRole.SUPPORT)))
+                .isInstanceOf(AccessDeniedException.class);
+
+        verify(teamMemberRepository, never()).updateRole(eq(TEAM_ID), eq(MEMBER_ID), any(TeamMemberRole.class));
     }
 
     @Test

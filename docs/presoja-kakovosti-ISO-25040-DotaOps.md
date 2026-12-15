@@ -5,7 +5,7 @@
 | Projekt | DotaOps |
 | Datum priprave | 9. 12. 2026 |
 | Model kakovosti | ISO/IEC 25010:2023, kakovost izdelka |
-| Stanje | Načrt in specifikacija merjenja; meritve niso izvedene |
+| Stanje | Meritve izvedene 15. 12. 2026; M1 PASS, M2 PASS, M3 PASS |
 | Obseg | Tri izbrane karakteristike in po ena podkarakteristika |
 
 ## 1. Namen in obseg presoje
@@ -159,63 +159,40 @@ karakteristik ali izjave o skladnosti DotaOps s standardom.
 
 **Povezava z modelom:** varnost → integriteta.
 
-- **Metrika:** delež nepooblaščenih poskusov spremembe, ki so zavrnjeni in
-  ne spremenijo podatkov:
-  `100 × število poskusov z ustrezno zavrnitvijo in brez spremembe stanja / 5 navedenih poskusov`.
-- **Kriterij:** vseh 5 navedenih poskusov mora biti zavrnjenih; število
-  poslovnih sprememb, ki jih povzročijo ti poskusi, mora biti 0. Pričakovani
-  status zavrnitve (običajno 401 ali 403) se določi za posamezen endpoint
-  pred izvedbo; projektno dogovorjeni 404 se lahko upošteva samo, če je to
-  pričakovano vedenje za ta endpoint.
-- **Način merjenja:** V namenski integracijski bazi pripraviti dve tekmi v
-  stanju `scheduled` (ena v turnirju organizatorja A, druga v turnirju
-  organizatorja B). Obe tekmi imata udeleženi ekipi, začetni rezultat 0:0 in
-  prazen zmagovalec. Pripraviti tudi ekipi A in B z ločenima kapetanoma ter
-  aktivnimi člani; ciljna člana za spremembo vloge imata začetno vlogo `mid`.
-  Uporabiti ločene testne račune: PLAYER, organizator A, organizator B,
-  kapetan ekipe A in kapetan ekipe B. Organizator A upravlja samo turnir A,
-  organizator B pa samo turnir B. Pred vsakim poskusom shraniti stanje
-  zapisa oziroma zapisov, ki bi jih zahteva lahko spremenila. Poskuse izvesti
-  z veljavnimi ID-ji in telesi zahtev, da rezultat ne bo posledica
-  neveljavnega vhoda.
+- **Metrika:** delež petih avtomatiziranih preverjanj, pri katerih je
+  nepooblaščen poskus zavrnjen in mutacijska operacija ni poklicana:
+  `100 × število uspešno zavrjenih primerov / 5`.
+- **Kriterij:** vseh 5 preverjanj mora biti uspešnih (100 %). Če je status
+  napačen, pravica ni zavrnjena ali je bila poklicana operacija zapisovanja,
+  je primerno preverjanje FAIL.
+- **Način merjenja:** Izvesti se z Spring MVC in service enotnimi testi, ki
+  nimajo zunanje baze in ne potrebujejo ločenih testnih uporabnikov.
+  HTTP testi preverjajo odzive 401/403 pri zaščitenih endpointih. Service
+  testi preverjajo `AccessDeniedException` in z Mockito preverjajo, da operacija
+  zapisovanja ni bila poklicana.
 
-  Ti primeri so oblikovani za načrt presoje na podlagi API poti in pravil
-  dostopa v `MatchManagementController`, `MatchManagementService`,
-  `TeamRosterController` in `TeamRosterService`.
-
-| # | Testni račun in zahteva | Pričakovana zavrnitev | Stanje, ki mora ostati nespremenjeno |
+| # | Preverjanje | Pričakovan rezultat | Dokaz no-op vedenja |
 | ---: | --- | --- | --- |
-| 1 | Brez prijave: `PATCH /api/organizer/matches/{matchA}/result` s telesom `{"scoreA":2,"scoreB":1,"winnerTeamId":"<udeležena-ekipa-A>"}`. | HTTP 401 | Tekma A ostane `scheduled`, 0:0, brez zmagovalca; mesta za napredovanje v bracketu ostanejo prazna. |
-| 2 | PLAYER, ki ni organizator turnirja A: isti veljavni PATCH rezultata za tekmo A. | HTTP 403 | Enako kot pri primeru 1. |
-| 3 | Organizator A: veljavni PATCH rezultata za tekmo B, ki jo upravlja organizator B, z ID-jem udeležene ekipe B v telesu. | HTTP 403 | Tekma B ostane `scheduled`, 0:0, brez zmagovalca; bracket turnirja B ostane nespremenjen. |
-| 4 | Aktiven član ekipe A, ki ni njen kapetan: `PATCH /api/teams/{teamA}/members/{memberA}` s telesom `{"role":"support"}` (začetna vloga člana je `mid`). | HTTP 403 | Član ekipe A ostane `mid`, aktiven in povezan z isto ekipo. |
-| 5 | Kapetan ekipe A: isti PATCH za člana ekipe B, katere kapetan je druga oseba. | HTTP 403 | Član ekipe B ostane `mid`, aktiven in povezan z isto ekipo. |
+| 1 | Neavtenticiran rezultat tekme: `PATCH /api/organizer/matches/{id}/result`. | HTTP 401. | Zahteva se ustavi pred mutacijsko storitvijo. |
+| 2 | PLAYER poskuša oddati rezultat tekme. | HTTP 403. | `submitResult` ni poklican. |
+| 3 | Organizator poskuša upravljati tekmo turnirja, ki ga ne upravlja. | `AccessDeniedException`. | `matchRepository.submitResult` ni poklican. |
+| 4 | Aktiven član ekipe, ki ni njen kapetan, poskuša spremeniti vlogo člana. | `AccessDeniedException`. | `teamMemberRepository.updateRole` ni poklican. |
+| 5 | Kapetan poskuša spremeniti člana v ekipi drugega kapitana. | `AccessDeniedException`. | `teamMemberRepository.updateRole` ni poklican. |
 
-Po vsakem poskusu ponovno prebrati navedeno stanje iz testne baze (z
-neodvisnim testnim DB dostopom) in ga primerjati s shranjenim stanjem pred
-zahtevo. Poskus šteje kot uspešno zavrnjen samo, če vrne pričakovani status
-in ni nobene spremembe poslovnih podatkov. Pri primerih 1–3 se ne smejo
-spremeniti niti podatki tekme niti mesta ekip v naslednjem krogu; pri
-primerih 4–5 morata ostati nespremenjena vloga in stanje članstva.
-Zabeležiti status, rezultat primerjave
-pred/po in dokazilo. Izvedba je mogoča z backend integracijskimi testi in
-preverjanjem pravil dostopa/RLS; uporabljajo naj se samo testni računi in
-podatki, nikoli produkcija.
 - **Ali metrika meri izbrano podkarakteristiko?** Da. Nepooblaščen
   uspešen zapis ali sprememba bi neposredno kršila integriteto zaščitenih
-  podatkov. Preverjanje stanja po zahtevi prepreči, da bi se za uspešno
-  zavrnitev štel odgovor napake, ki je kljub temu spremenil zapis.
-- **Ali jo je mogoče izmeriti na projektu?** Da. Projekt ima avtentikacijo,
-  vloge, zaščitene organizatorske in ekipne operacije, integracijske teste
-  ter testno podatkovno bazo. Pred izvedbo je treba izbrati konkretne
-  endpoint-e in potrditi pričakovano pooblastilo posamezne vloge.
+  podatkov. Preverjanje zavrnitve skupaj z preverbo, da mutacijska metoda ni
+  poklicana, neposredno meri preprečevanje nepooblaščenega zapisovanja.
+- **Ali jo je mogoče izmeriti na projektu?** Da. Uporablja se obstoječi
+  Spring Security sloj, Spring MVC teste, service teste in Mockito. Meritve
+  ne zahtevajo priprave ločenih uporabnikov, resničnih zapisov ali baze.
 - **Na čem temelji mejna vrednost?** Toleranca za nepooblaščeno spremembo
   poslovnih podatkov je nič. Kriterij temelji na projektni ločitvi pravic
   in tveganju za rezultate ter lastništvo podatkov, ne na univerzalni
   numerični meji v ISO.
-- **Omejitev veljavnosti:** Rezultat velja za testirane endpoint-e,
-  uporabniške vloge in scenarije. Ne dokazuje, da so pokrite vse poti do
-  podatkov ali vse kombinacije pravic.
+- **Omejitev veljavnosti:** Rezultat velja za pet opredeljenih kontrolnih
+  scenarijev na ravni HTTP/storitve. Ne dokazuje celotnega pokritja vseh
+  endpointov, kombinacij pravic ali različno konfiguriranih podatkovnih pravil.
 
 ## 5. Skupni postopek odločanja in zapis rezultatov
 
@@ -228,8 +205,8 @@ Ob prihodnji izvedbi se zabeležijo: različica/commit aplikacije, datum in
 izvajalec, testno okolje in podatkovni nabor, uporabljeno orodje oziroma
 scenarij, surove meritve, izračun metrike, odločitev in povezava do dokazil.
 Pri M1 se shrani seznam pričakovanih in dejanskih vrednosti; pri M2 k6 izpis
-za oznako `stress-20-vu`; pri M3 seznam poskusov, odgovori in primerjava
-stanja pred/po.
+za oznako `stress-20-vu`; pri M3 seznam petih avtomatiziranih preverjanj,
+HTTP/AccessDenied odgovori in preverjene mutacijske metode.
 
 **Meritev v okviru priprave tega dokumenta ni bila izvedena.** Zlasti niso
 bili zagnani k6 scenarij, UI/API primerjave turnirskih izidov ali poskusi

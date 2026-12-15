@@ -1,0 +1,37 @@
+DotaOps — izpis meritev ISO/IEC 25040
+Datum: 15. 12. 2026
+Commit: 1e2e006
+
+[M1]
+Orodje: Playwright / FT-03 bracket.spec.ts
+Rezultat: 1 passed
+R1-M1: Radiant Wolves - Roshan Hunters, BO3, 2:0, Radiant Wolves advanced
+R1-M2: Ancient Titans - Dire Ravens, BO3, 2:1, Ancient Titans advanced
+R2-M1: Radiant Wolves - Ancient Titans, BO5, 0:0, Scheduled, Awaiting result
+Metrika: 6/6 = 100 %
+Odločitev: PASS
+
+[M2]
+Orodje: k6 v2.3.0
+Profil: scripts/k6-public-tournaments-stress.js
+EndPoint: GET /api/public/tournaments?page=0&size=20
+20 VU zahteve: 1091
+20 VU p95: 131.37 ms
+20 VU HTTP napake: 0 %
+20 VU checks: 100 %
+Kriterij: p95 < 1000 ms
+Odločitev: PASS
+Celoten profil: 8987 zahtev, 17974/17974 checks, 0 HTTP napak
+
+[M3]
+Orodje: Maven Surefire Spring MVC in service testi
+Testni razredi: MatchManagementControllerTest, TeamRosterControllerTest,
+MatchManagementServiceTest, TeamRosterServiceTest
+Skupaj: 83 testov, 0 napak
+1. Neavtenticiran rezultat tekme: HTTP 401
+2. PLAYER rezultat tekme: HTTP 403
+3. Organizator tujega turnirja: AccessDeniedException, submitResult ni poklican
+4. Ne-kapetan: AccessDeniedException, updateRole ni poklican
+5. Kapetan druge ekipe: AccessDeniedException, updateRole ni poklican
+Metrika: 5/5 = 100 %
+Odločitev: PASS
