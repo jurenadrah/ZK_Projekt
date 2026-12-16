@@ -25,11 +25,9 @@ Izbrana karakteristika izhaja iz modela kakovosti Naloge 7, kjer je vzdrzevalnos
 
 | VP | Vprasanje | Metrike | Ali metrike odgovarjajo na vprasanje? | Ali je metriko mozno izmeriti? |
 | --- | --- | --- | --- | --- |
-| VP1 | Kateri razredi in metode so obsezni ali ciklomatsko zapleteni? | LOC razreda, LOC metode, CK CCN / WMC | Da. LOC kolicinsko meri obseg, CCN/WMC pa se stevilo neodvisnih poti. | Da, CK analizira AST izvirne kode in poroca LOC ter CCN/WMC. |
-| VP2 | Ali so razredi prezamocno povezani z drugimi razredi in katere metode so povezane z vecjimi nizom razredov? | CBO, RFC | Da. CBO meri obseg odvisnih razredov, RFC pa obseg metod/odvisnih metod, ki jih razred lahko poklice. | Da, CK iz JDT povrazav zazna vrste, parametre, polja in klice metod. |
-| VP3 | Ali razredi zdruzujejo sorodno odgovornost ali so razpreni po vec neodvisnih podskupinah? | LCOM (P-Q) in LCOM-5/LCOM normalized | Da. Obe meri se opirata na skupne polja, ki jih uporabljajo metode. | Da, CK izracuna oba prikaza iz AST razredov. |
-| VP4 | Ali razredi uporabljajo globoko dedovanje, kar lahko zvisuje razumevanje in spremembe? | DIT | Da. DIT meri globino razredne hierarhije. | Da, CK sledi JDT superrazredom do java.lang.Object. |
-| VP5 | Ali je razredna velikost in skupna zapletenost visoka tudi glede na celoten razred? | WMC | Da. WMC je vsota ciklomatskih vlozenosti metod razreda. | Da, CK razlikuje veje, nize, switch, catch in logicne operatorje. |
+| VP1 | Kateri razredi in metode so obsezni ali ciklomatsko zapleteni? | LOC razreda, LOC metode, CCN, WMC | Da. LOC meri obseg razreda/metode, CCN pa stevilo neodvisnih izvedbenih poti posamezne metode, WMC pa jih zdruzi na ravni razreda. | Da, CK analizira JDT AST izvirne kode in izpise LOC, CCN/WMC. |
+| VP2 | Ali imajo razredi prevec odvisnosti in preobsezen odzivni nabor? | CBO, RFC | Da. CBO meri stevilo razredov, na katere se razred opira, RFC pa stevilo razlicnih metod, ki jih razred lahko poklicuje. | Da, CK zazna tipe, parametre, polja, dedovanje, konstrukcije in klice metod iz JDT AST. |
+| VP3 | Ali razredi zdruzujejo sorodno odgovornost in ali uporabljajo globoko dedovanje, ki zvisuje razumevanje kode? | LCOM P-Q, LCOM normalized, DIT | Da. LCOM meri kohezijo na podlagi skupne uporabe atributov, DIT pa globino hierarhije razreda. | Da, CK izracuna obe razlicici LCOM in DIT iz metod, atributov ter superrazredov razreda. |
 
 ## 2. Primerjava z metrikami iz modela kakovosti
 
@@ -125,21 +123,17 @@ Po CCN je 1240 metod nizkega, 11 srednjega in 2 visokega tveganja. Metodo LOC ni
 
 Večina razredov je manjsa od 300 LOC (136 od 138), mediana je 28 LOC. Najvecji razred je `TeamRosterService` z 395 LOC. Pri metodah 1253/1253 metod ni vec kot 100 LOC. Visoko CCN imajo metode `resolveUpdate` (22) in `groupConstraintException` (21). Razprava pokazuje, da obsezni niso vecinoma posamezne metode, temvec razredi z vecimi zlozenimi nizi metod.
 
+WMC je visoka pri 12 razredih in srednja pri 23 razredih. Najvecji WMC imata `TournamentService` (162) in `TeamRosterService` (118). Skupna zapletenost je koncentrirana v service sloju, zato je sprememba teh razredov bolj tvegana od povprecnega razreda.
+
 ### VP2: Povezanost
 
 CBO je glavni problem: 49 razredov je v visoki ravni tveganja, mediana je 7,5. Najvisji CBO ima `TeamRosterService` (41), nato `TournamentService`, `ProfileService` in `TournamentGroupService` (26-29). RFC je visoka pri 7 razredih, najvec pri `TeamRosterService` (123) in `TournamentService` (122). Visoki CBO in RFC nakazujeta tesne odvisnosti, ki bi povečale obseg regresijskega testiranja in tveganje sprememb.
 
-### VP3: Kohezija
+### VP3: Kohezija in dedovanje
 
 Rezultat LCOM normalized je na vecini razredov 0 ali zelo nizka; 137 od 138 razredov je nizkega tveganja. Samo `ValidationMessages` ima LCOM normalized 1. CK P-Q varianta poroca visoke vrednosti pri nekaterih razredih z vecimi atributi ali metodami (npr. `UpdateTournamentRequest` 916 in `AnalyticsRepository` 674), vendar je treba to interpretirati skupaj z normalizirano razlicico.
 
-### VP4: Dedovanje
-
 Večina razredov uporablja plitvo hierarhijo: 132 razredov je nizkega tveganja in najvisji DIT je 5. Dedovanje ni glavni tveganjski dejavnik v tem projektu.
-
-### VP5: WMC
-
-WMC je visoka pri 12 razredih in srednja pri 23 razredih. Najvecji WMC imata `TournamentService` (162) in `TeamRosterService` (118). Skupna zapletenost je koncentrirana v service sloju, zato je sprememba teh razredov bolj tvegana od povprecnega razreda.
 
 ## 7. Sklep
 

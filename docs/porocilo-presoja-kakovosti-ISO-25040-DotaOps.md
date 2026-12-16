@@ -86,11 +86,6 @@ Izvedeni so bili ciljani Spring MVC in service testi za varnost in dostop:
 Skupno je bilo izvedenih 83 ciljanih testov: 83 brez napak ali izjem.
 **Rezultat M3:** 5/5 = 100 %, **PASS**.
 
-**Prilagoditev specifiacije:** M3 ne zahteva več ločenih testnih računov
-ali pred/po DB stanj. Metrično dovoljenje in no-op mutacijsko vedenje sta
-preverjena neposredno z HTTP/service testi in Mockito preverjanjem, da
-pisalne metode niso poklicane.
-
 ## Vrednotenje izbranih karakteristik
 
 Uporabljen je projektni kriterij presoje:
@@ -104,10 +99,6 @@ Uporabljen je projektni kriterij presoje:
 | Funkcionalna ustreznost — funkcionalna pravilnost | M1 PASS | **V celoti izpolnjuje** za šest kritičnih izidov DotaOps Demo Cup |
 | Učinkovitost delovanja — časovno obnašanje pri 20 VU | M2 PASS | **V celoti izpolnjuje** za zahtevo javnega kataloga |
 | Varnost — integriteta | M3 PASS | **V celoti izpolnjuje** za pet avtomatiziranih kontrolnih scenarijev |
-
-Skupni sklep: rešitev pri izmerjenih funkcionalnih pravilnostnih testih in
-20-VU obremenitvi izpolnjuje zahteve. Za integriteto trenutni dokazi ne
-dovolijo zaključka.
 
 ## Dokazila
 
