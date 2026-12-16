@@ -25,8 +25,10 @@ DotaOps/
 
 - [Funkcionalni pregled in testni scenariji](docs/funkcionalni-pregled-in-testni-scenariji.md) — ključne funkcionalnosti, odgovorne osebe, trije funkcionalni testi in obrazci za poročanje.
 - [Stresni test javnega kataloga](docs/system-stress-test.md) — profil naraščajoče obremenitve, merila po stopnjah, okrevanje in k6 skripta.
-- [Načrt presoje kakovosti po ISO/IEC 25040](docs/presoja-kakovosti-iso-25040.md) — izbrane karakteristike, metrike, kriteriji odločanja in načrt merjenja (meritve niso izvedene).
-- [Pogovor z agentom UI o presoji kakovosti](docs/pogovor-UI-agent-ISO-25040.md) — prepis zahtev in odgovora agenta.
+- [Naloga 7: model kakovosti in specifikacija presoje (ISO/IEC 25040)](docs/presoja-kakovosti-ISO-25040-DotaOps.md) — tri značilnosti, tri metrike, pragovi in njihova utemeljitev.
+- [Naloga 8: poročilo o presoji](docs/porocilo-presoja-kakovosti-ISO-25040-DotaOps.md) — izmerjene vrednosti, ocena po značilnostih in priporočila; dokazila v `docs/reports/presoja-kakovosti/`.
+- [Naloga 9: GQM in statična analiza vzdrževalnosti](docs/gqm-vzdrzevalnost-DotaOps.md) — cilj, vprašanja, metrike CK in razvrstitev v razrede tveganja.
+- [Pogovor z agentom UI o presoji kakovosti](docs/pogovor-UI-agent-ISO-25040-2026-12.md) — prepis zahtev in odgovorov agenta.
 - [Pregled trenutnega stanja projekta](docs/project-current-state-overview.md)
 - [Demo podatki in navodila za seed](docs/backend-demo-seed.md)
 

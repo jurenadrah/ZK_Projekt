@@ -1,0 +1,48 @@
+Razredi/tipi (brez anonimnih): 137  (class: 118, enum: 17, interface: 2)
+Metode: 1253
+LOC (SLOC) skupaj v analiziranih tipih: 7608; mediana na razred 28, max 395
+
+METODE  CC: min 1, mediana 1, povprecje 1.86, max 22
+  CC tveganje: nizko 1240 (99.0 %), zmerno 11 (0.9 %), visoko 2 (0.2 %), zelo visoko 0 (0.0 %)
+  delez metod s CC <= 10: 99.0 %
+  LOC metode tveganje: nizko 1111 (88.7 %), zmerno 136 (10.9 %), visoko 6 (0.5 %)
+
+RAZREDI
+  WMC    min 0, mediana 9, max 162 | nizko 82 (59.9 %), zmerno 38 (27.7 %), visoko 17 (12.4 %)
+  CBO    min 0, mediana 8, max 41 | nizko 73 (53.3 %), zmerno 23 (16.8 %), visoko 41 (29.9 %)
+  RFC    min 0, mediana 11, max 123 | nizko 110 (80.3 %), zmerno 5 (3.6 %), visoko 22 (16.1 %)
+  LCOM*  min 0, mediana 0.25, max 1 | nizko 58 (42.3 %), zmerno 49 (35.8 %), visoko 30 (21.9 %)
+  DIT    min 1, mediana 1, max 5 | nizko 131 (95.6 %), zmerno 2 (1.5 %), visoko 4 (2.9 %)
+  delez razredov s CBO <= 13: 70.1 %
+
+Najvisja CC (metode):
+  CC  22  LOC   16  TournamentService.resolveUpdate
+  CC  21  LOC   34  TournamentGroupService.groupConstraintException
+  CC  20  LOC   24  TournamentService.updateTournament
+  CC  19  LOC   28  TournamentService.validateDates
+  CC  17  LOC   28  TournamentService.tournamentConstraintException
+  CC  16  LOC   32  UpdateTournamentRequest.UpdateTournamentRequest
+  CC  14  LOC   29  TournamentService.validateSettings
+  CC  13  LOC   30  MatchAdvancementService.advanceSlot
+  CC  13  LOC   30  MatchManagementService.validateResult
+  CC  12  LOC   15  TournamentService.resolveSettings
+
+Razredi z visokim tveganjem pri vsaj eni metriki (WMC, CBO, RFC):
+  stevilo: 47 od 137
+  WMC  162 CBO  29 RFC  122 LCOM* 0.88 LOC   333  TournamentService
+  WMC  118 CBO  41 RFC  123 LCOM* 0.84 LOC   395  TeamRosterService
+  WMC   82 CBO  25 RFC   82 LCOM* 0.86 LOC   266  OpenDotaClient
+  WMC   80 CBO  29 RFC   90 LCOM* 0.82 LOC   255  ProfileService
+  WMC   74 CBO  25 RFC   73 LCOM* 0.82 LOC   224  TournamentRegistrationService
+  WMC   65 CBO  16 RFC   69 LCOM* 0.94 LOC   210  SupabaseImageStorageService
+  WMC   63 CBO  20 RFC   61 LCOM* 0.79 LOC   201  MatchManagementService
+  WMC   63 CBO   8 RFC    0 LCOM* 0.93 LOC   219  UpdateTournamentRequest
+  WMC   56 CBO  25 RFC   89 LCOM* 0.88 LOC   202  TournamentBracketService
+  WMC   55 CBO  21 RFC   54 LCOM* 0.83 LOC   157  StorageUploadService
+  WMC   53 CBO  14 RFC   58 LCOM* 0.61 LOC   237  AnalyticsRepository
+  WMC   51 CBO  25 RFC   68 LCOM* 0.80 LOC   157  TeamService
+  WMC   50 CBO  26 RFC   49 LCOM* 0.68 LOC   160  TournamentGroupService
+  WMC   42 CBO  21 RFC   51 LCOM* 0.78 LOC   153  TeamJoinRequestService
+  WMC   41 CBO   9 RFC   31 LCOM* 0.85 LOC    92  MatchAdvancementService
+
+Java zapisi (record), ki jih CK 0.7.0 ne analizira: 192; od tega z vejitveno logiko: 35
